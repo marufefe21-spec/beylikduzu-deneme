@@ -2,9 +2,9 @@
 import * as THREE from './lib/three.module.min.js';
 import { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, RGBELoader, GLTFLoader, SkeletonUtils } from './lib/addons.js';
 import { track, lead, impact as crashDamage, pursuitStep } from './lib/simulation.js';
-import { sur, carpis } from './lib/surus.js?v=8';
+import { sur } from './lib/surus.js?v=6';
 import { ArabaSes } from './lib/motorses.js?v=5';
-import { SURUS } from './lib/araclar.js?v=3';
+import { SURUS } from './lib/araclar.js?v=1';
 import { LocalPeer } from './lib/local-room.js';
 import { isletmeKur, uIc, esya, eskiMi, servis, kabuk, lambalar, kamyon, forklift, stokKoli, kitMat, duvarYuz, duvarYeri, dekorTemiz, zeminMat, zeminResim, desenResim, DEKOR0, DESEN, ZEMIN, SUS, RENK, RESIMLER, NEONC } from './lib/isletme.js?v=2';
 import { sehirIs, sehirOlur } from './lib/sehir.js?v=1';
@@ -4602,7 +4602,7 @@ function leaveRide() { const c = me.ride; if (!c) return; const s = CARG[c.ty]?.
   me.y = groundH(me.x, me.z, c.gy ?? 0.6); me.vy = 0; mesh.visible = !fps; $('tCar') && ($('tCar').textContent = 'Bin'); }
 function stepRide(dt) { const c = me.ride; if (!c) return; if (c.ph || cars[c.id] !== c) { leaveRide(); return; } me.x = c.x; me.z = c.z; me.y = (c.gy ?? groundH(c.x, c.z)) + (c.ah || 0); me.vy = 0; me.moving = 0;
   if (!lookId && document.pointerLockElement !== canvas) { let d = (c.yaw + Math.PI) - me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); me.yaw += d * Math.min(1, dt * 2.5); } }
-function enterCar(c) { if ($('tHb')) $('tHb').textContent = CAR_SPECS[c.ty].mw?.lastik ? 'El freni' : 'Drift'; c.driver = me.id; me.car = c; c.hl = c.hl || 1; /* binince ya da çalınca farlar açık */ lightBtn(c); c.kx = c.kz = c.kw = 0; if (c.pvx || c.pvz) { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw); c.v = c.pvx * fx + c.pvz * fz; c.kx = c.pvx - fx * c.v; c.kz = c.pvz - fz * c.v; c.pvx = c.pvz = c.pw = 0; c.coast = 0; } mesh.visible = false; $('speed').classList.remove('hidden'); if (IS_TOUCH) $('carBtns').classList.remove('hidden'); $('tCar') && ($('tCar').textContent = 'İn'); me.yaw = c.yaw + Math.PI; }
+function enterCar(c) { c.driver = me.id; me.car = c; c.hl = c.hl || 1; /* binince ya da çalınca farlar açık */ lightBtn(c); c.kx = c.kz = c.kw = 0; if (c.pvx || c.pvz) { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw); c.v = c.pvx * fx + c.pvz * fz; c.kx = c.pvx - fx * c.v; c.kz = c.pvz - fz * c.v; c.pvx = c.pvz = c.pw = 0; c.coast = 0; } mesh.visible = false; $('speed').classList.remove('hidden'); if (IS_TOUCH) $('carBtns').classList.remove('hidden'); $('tCar') && ($('tCar').textContent = 'İn'); me.yaw = c.yaw + Math.PI; }
 // ---------- GTA usulü: trafikteki arabanın şoförünü dışarı at, arabayı al ----------
 // ---------- yayalar: kaldırımda yürüyenler, arabadan atılanlar; vurulunca ya da ezilince ölürler ----------
 const peds = []; const SHOUTS = ['Abi ne yapıyorsun!', 'Polis çağırıyorum!', 'Arabam gitti yaa!', 'Hırsız var!', 'Kardeşim dur!', 'Bu ne ya!']; const PED_N = LOW ? 4 : IS_TOUCH ? 6 : 10;
@@ -4868,7 +4868,7 @@ function hizGoster(c, P, nos, chp) { const G = HIZG; if (!G.el) { const E = $('s
 const NOS = { v: 1 };
 /* dört yay için: her tekerin yeri ve altındaki zeminin, gövdenin oturduğu düzleme (drawCars: gy + cpS) göre yüksekliği (kaldırım, bordür, rampa ağzı) */
 const _tkY = { tk: [[0, 0], [0, 0], [0, 0], [0, 0]], yer: [0, 0, 0, 0] };
-function tekerYer(c, SP, dt) { const W = c.mesh.userData.wheels; if (c.gy == null) { for (let i = 0; i < 4; i++) { _tkY.tk[i][0] = W[i].position.x; _tkY.tk[i][1] = W[i].position.z; _tkY.yer[i] = 0; } return _tkY; } /* yeni binildi: zemin henüz okunmadı */ const sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), gy = c.gy ?? 0, ref = gy + (c.ah || 0), e = Math.sin(c.cpS || 0);
+function tekerYer(c, SP, dt) { if (c.gy == null) return _tkY; const W = c.mesh.userData.wheels, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), gy = c.gy ?? 0, ref = gy + (c.ah || 0), e = Math.sin(c.cpS || 0);
   for (let i = 0; i < 4; i++) { const p = W[i].position, h = INT ? 0 : groundH(c.x + cy * p.x + sy * p.z, c.z - sy * p.x + cy * p.z, ref) - gy + e * p.z; _tkY.tk[i][0] = p.x; _tkY.tk[i][1] = p.z; _tkY.yer[i] = Math.abs(h) > 0.4 ? 0 : Math.max(-0.1, Math.min(0.1, h)); }
   /* düzlem zemini anında izler, gövde ağırdır ve geride kalır: düzlemin hız değişimi ters yönde gövdeye geçer */
   const dy = gy - (c.gyO ?? gy), dp = (c.cpS || 0) - (c.cpO ?? (c.cpS || 0)), at = Math.abs(dy) > 0.3 || c.air || dt <= 0, vy = at ? 0 : dy / dt, vp = at ? 0 : dp / dt; c.gyO = gy; c.cpO = c.cpS || 0;
@@ -4878,9 +4878,8 @@ function stepCar(dt) {
   if (keys.KeyW || keys.ArrowUp) thr += 1; if (keys.KeyS || keys.ArrowDown) thr -= 1; if (keys.KeyA || keys.ArrowLeft) st += 1; if (keys.KeyD || keys.ArrowRight) st -= 1;
   thr += -input.mz + input.gas - input.brake; st += -input.mx; thr = Math.max(-1, Math.min(1, thr)); st = Math.max(-1, Math.min(1, st));
   const SP = CAR_SPECS[c.ty] || CAR_SPECS.sedan, EF = ENG[c.eng || 0] || ENG[0], moto = !!SP.moto, m = CAR_MASS[c.ty] || 1;
-  let pg = Math.max(keys.KeyW || keys.ArrowUp ? 1 : 0, +input.gas || 0, -input.mz || 0), pf = Math.max(keys.KeyS || keys.ArrowDown ? 1 : 0, +input.brake || 0, input.mz || 0); // iki pedal ayrı: gerçek lastikli arabada ikisi birden yerinde yakar
-  if (c.wreck || c.sinking || c.sunk || Math.abs(c.fr || 0) > 0.6) { thr = 0; st = 0; pg = pf = 0; if (Math.abs(c.fr || 0) > 1.2 && !c.frT) { c.frT = 1; toast('🙃 Araba ters döndü · ' + (IS_TOUCH ? 'İn' : 'E') + ': in, sonra yanına gelip E ile çevir', 2600); } } else c.frT = 0;
-  stepFuel(c, dt, thr); if (c.fuel <= 0) { pg = 0; if (thr > 0) thr = 0; } c.thrIn = thr; c.gazP = pg;
+  if (c.wreck || c.sinking || c.sunk || Math.abs(c.fr || 0) > 0.6) { thr = 0; st = 0; if (Math.abs(c.fr || 0) > 1.2 && !c.frT) { c.frT = 1; toast('🙃 Araba ters döndü · ' + (IS_TOUCH ? 'İn' : 'E') + ': in, sonra yanına gelip E ile çevir', 2600); } } else c.frT = 0;
+  stepFuel(c, dt, thr); if (c.fuel <= 0 && thr > 0) thr = 0; c.thrIn = thr;
   const FLc = c.tb ? flats(c) : null, hpk = carHp(c) < 25 ? 0.72 : carHp(c) < 50 ? 0.9 : 1;
   /* havada (rampadan/tepeden uçunca): teker yere değmiyor, gaz/fren/el freni işlemez, direksiyon çok az */
   const inAir = !!c.air && (c.at || 0) > 0.12; if (inAir) { thr = 0; st *= 0.25; }
@@ -4889,7 +4888,7 @@ function stepCar(dt) {
   NOS.v = nos ? Math.max(0, NOS.v - dt / 4.5) : Math.min(1, NOS.v + dt / 25);
   const vmax = SP.vmax * EF[2] * (nos ? 1.18 : 1) * hpk * (FLc ? 1 - 0.16 * FLc.n : 1), P = SP.mw, v0 = c.v; let nfx, nfz, ks, ax, ay;
   if (P) { let egim = 0; if (TERR.H && !INT && !inAir) { const [gx, gz] = terrGrad(c.x, c.z); egim = -9.8 * 0.85 * (gx * Math.sin(c.yaw) + gz * Math.cos(c.yaw)); }
-    const o = sur(c, { gaz: thr, pg: Math.min(1, pg), pf: inAir ? 0 : Math.min(1, pf), dir: st, hb, nos, hava: inAir, egim, vmax, vk: EF[2], ...tekerYer(c, SP, dt), guc: EF[3] * hpk, wb: (SP.wf - SP.wr) * 0.92, cek: FLc ? (FLc.L - FLc.R) * 0.035 : 0,
+    const o = sur(c, { gaz: thr, dir: st, hb, nos, hava: inAir, egim, vmax, vk: EF[2], ...tekerYer(c, SP, dt), guc: EF[3] * hpk, wb: (SP.wf - SP.wr) * 0.92, cek: FLc ? (FLc.L - FLc.R) * 0.035 : 0,
       tut: (FLc ? 1 - 0.13 * FLc.n : 1) * (c.mods?.lo ? 1.05 : 1) * (c.mods?.sp ? 1 + 0.06 * Math.min(1, Math.abs(c.v) / 30) : 1) }, P, dt);
     nfx = Math.sin(c.yaw); nfz = Math.cos(c.yaw); ks = Math.hypot(c.kx, c.kz); ({ ax, ay } = o); c.ax = ax; c.ay = ay; c.nos = nos; c.vses = o.vites || c.vses; egzoz(c, SP, thr, nos, o.vites, dt); }
   else {
@@ -4926,13 +4925,13 @@ function stepCar(dt) {
   if (hit) wallHit(c, hit);
   for (const list of vehicleLists) for (const o of list) { if (!o || o === c || o.vis === false) continue; const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz < 49) carBump(c, o); }
   if (net.mode !== 'solo') hitPlayers(c);
-  if (P && !P.lastik && Math.abs(c.v - vc) > 3) { c.yr *= 0.3; c.kd = 0; } // sert çarpma: dönüş ve drift kesilir
+  if (P && Math.abs(c.v - vc) > 3) { c.yr *= 0.3; c.kd = 0; } // sert çarpma: dönüş ve drift kesilir
   // lastik dumanı + cızlama sesi, nitro alevi
-  const sp = Math.abs(c.v), slip = ks + (hb && sp > 4 ? sp * 0.25 : 0) + (P && !P.lastik && thr > 0.8 && sp < 6 && (hb || c.vt === 1) ? 6 : 0) /* kalkışta patinaj */ + 8 * (c.sp || 0);
+  const sp = Math.abs(c.v), slip = ks + (hb && sp > 4 ? sp * 0.25 : 0) + (P && thr > 0.8 && sp < 6 && (hb || c.vt === 1) ? 6 : 0) /* kalkışta patinaj */;
   c.smT = (c.smT || 0) - dt; const lx = Math.cos(c.yaw), lz = -Math.sin(c.yaw);
-  if (c.smT <= 0 && !moto && slip > (SMK_LO ? 5 : 4.2)) { c.smT = c.sp > 0.6 && sp < 8 ? 0.09 : SMK_LO ? 0.16 : 0.15; /* Orta/Düşük: daha seyrek, küçük ve kısa ömürlü (her bulut ayrı çizim) */ const rx = c.x + nfx * SP.wr, rz = c.z + nfz * SP.wr, hw = SP.W * 0.42; for (const s of [-1, 1]) puff(rx + lx * hw * s, (c.gy || 0) + 0.35, rz + lz * hw * s, FX.tsmoke, 1, (1.5 + Math.min(1.5, slip * 0.08)) * (SMK_LO ? 0.75 : 0.85), 1.1, SMK_LO ? 1 : 1.1, false, -0.5); }
+  if (c.smT <= 0 && !moto && slip > (SMK_LO ? 5 : 4.2)) { c.smT = SMK_LO ? 0.16 : 0.15; /* Orta/Düşük: daha seyrek, küçük ve kısa ömürlü (her bulut ayrı çizim) */ const rx = c.x + nfx * SP.wr, rz = c.z + nfz * SP.wr, hw = SP.W * 0.42; for (const s of [-1, 1]) puff(rx + lx * hw * s, (c.gy || 0) + 0.35, rz + lz * hw * s, FX.tsmoke, 1, (1.5 + Math.min(1.5, slip * 0.08)) * (SMK_LO ? 0.75 : 0.85), 1.1, SMK_LO ? 1 : 1.1, false, -0.5); }
   c.nsT = (c.nsT || 0) - dt; if (nos && c.nsT <= 0) { c.nsT = 0.03; if (P) { boruAt(c, P, FX.nos, 0.42, 0.15, 4.5); boruAt(c, P, FX.nos, 0.2, 0.05, 0.5); } else puff(c.x + nfx * (SP.r - 0.1), (c.gy || 0) + 0.38, c.z + nfz * (SP.r - 0.1), FX.nos, 2, 0.45, 0.6, 0.18, true); }
-  c.moved = true; spinWheels(c, c.v * dt); if (c.pt) { const W = c.mesh.userData.wheels, e = (c.vw - c.v) * dt / 0.34; W[2].rotation.x += e; W[3].rotation.x += e; } else if (P && hb) { const W = c.mesh.userData.wheels, e = (thr > 0 && sp < 5 ? 22 * dt : -c.v * dt) / 0.34; if (W) W[2].rotation.x += e, W[3].rotation.x += e; } /* el freni arka tekeri kilitler; gazla birlikte yerinde döndürür */ c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.yaw;
+  c.moved = true; spinWheels(c, c.v * dt); if (P && hb) { const W = c.mesh.userData.wheels, e = (thr > 0 && sp < 5 ? 22 * dt : -c.v * dt) / 0.34; if (W) W[2].rotation.x += e, W[3].rotation.x += e; } /* el freni arka tekeri kilitler; gazla birlikte yerinde döndürür */ c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.yaw;
   carAir(c, dt); me.x = c.x; me.z = c.z; me.y = (c.gy || 0) + (c.ah || 0);
   // kamera yavaşça arkaya dönsün
   if (P) { if (!lookId && performance.now() - (me.bakT || 0) > 900 && Math.abs(c.v) > 2) { const hz = P.kam.don * (1 + 0.33 * Math.min(1, Math.abs(c.v) / P.hiz)); let d = c.yaw - (c.kd ? 0.95 * c.kda : 0) + c.yr * (1 / hz + (c.kd ? 0 : 0.11)) + Math.PI - me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); me.yaw += d * (1 - Math.exp(-dt * hz)); } } /* gidilen yöne ve virajın içine bakar; fareye dokununca 0,9 sn bekler */
@@ -5028,18 +5027,17 @@ function stepLights() { if (!HL) { const isik = dur => { const v = document.crea
       sp.distance = hi ? 150 : 58; sp.angle = hi ? 0.44 : 0.36; sp.penumbra = hi ? 0.45 : 0.65; sp.intensity = (hi ? 50 + 300 * night : 25 + 160 * night) * (S.moto ? 1 : (((c.pm || 0) >> 8 & 1) ? 0 : 0.5) + (((c.pm || 0) >> 9 & 1) ? 0 : 0.5)); } else sp.intensity = 0; } }
 // duvara/ağaca çarpma: hızın duvara dik kısmı sekerek söner, kalan kayar; sert çarpmada göçük, hasar, sürücüye hasar, yandan sert çarpmada takla
 function wallHit(c, h) { const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw); let Vx = fx * c.v + (c.kx || 0), Vz = fz * c.v + (c.kz || 0); const vn = -(Vx * h.nx + Vz * h.nz); if (vn <= 0) return;
-  const gl = c === me.car && CAR_SPECS[c.ty].mw?.lastik && carpis(c, -h.nx, -h.nz, h.px - c.x, h.pz - c.z, CAR_MASS[c.ty] || 1, CAR_SPECS[c.ty].L, CAR_SPECS[c.ty].W, null); // gerçek lastikli araba: köşeden vurunca döner
-  const kick = gl ? 0 : vn * (1 + Math.max(.08, .29 - vn*.007)); if (!gl) { Vx += h.nx*kick; Vz += h.nz*kick; if (vn > 3) { Vx *= 0.85; Vz *= 0.85; } c.v = Vx * fx + Vz * fz; c.kx = Vx - fx * c.v; c.kz = Vz - fz * c.v; }
+  const kick = vn * (1 + Math.max(.08, .29 - vn*.007)); Vx += h.nx*kick; Vz += h.nz*kick; if (vn > 3) { Vx *= 0.85; Vz *= 0.85; } c.v = Vx * fx + Vz * fz; c.kx = Vx - fx * c.v; c.kz = Vz - fz * c.v;
   if (vn < 4) return; crashSound(Math.min(1, vn / 25)); camShake(Math.min(0.5, vn / 40)); if (c === me.car) jobCrash(vn); puff(h.px, 0.8, h.pz, h.tree ? FX.dust : FX.spark, h.tree ? 5 : 6, h.tree ? 0.6 : 0.12, 3, 0.4, !h.tree);
   dentCar(c, h.px, h.pz, (vn - 3) * 0.011); crashHit(c, crashDamage(vn)); if (c === me.car && vn > 16) selfHurt((vn - 16) * 2);
-  const S = CAR_SPECS[c.ty], lat = h.nx * Math.cos(c.yaw) - h.nz * Math.sin(c.yaw); if (!S.moto && vn > (gl ? 15 : 12) && Math.abs(lat) > 0.7 && !c.fr) c.frv = Math.sign(lat) * (vn - 9) * 0.9;
+  const S = CAR_SPECS[c.ty], lat = h.nx * Math.cos(c.yaw) - h.nz * Math.sin(c.yaw); if (!S.moto && vn > 12 && Math.abs(lat) > 0.7 && !c.fr) c.frv = Math.sign(lat) * (vn - 9) * 0.9;
   if (S.moto && c === me.car && vn > 8) { toggleCar(); selfHurt((vn - 8) * 3); } }
 // ---------- çarpışma fiziği: arabalar itilir/döner, hasar alır ve göçer, insanlar hıza göre fırlar ----------
 const CAR_MASS = { moto: 0.35, kurye: 0.38, minibus: 2.3, pickup: 1.7, xc90: 1.8, navi: 2.1, proace: 1.4, suv: 1.35 };
 function carCircles(c, out) { const S = CAR_SPECS[c.ty], fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), hl = S.L / 2 - S.W / 2 + 0.05; out.length = 0; for (const o of [-hl, 0, hl]) out.push([c.x + fx * o, c.z + fz * o]); return S.W / 2 + 0.05; }
 const _ca = [], _cb = [];
-function carBump(c, o) { const ra = carCircles(c, _ca), rb = carCircles(o, _cb); let best = null, qx = 0, qz = 0, qp = 0; // q: değen dairelerin ortalaması = gerçek darbe yeri
-  for (const a of _ca) for (const b of _cb) { const dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz), pen = ra + rb - d, w = Math.max(0, pen + 0.5); qx += w * (a[0] + b[0]) / 2; qz += w * (a[1] + b[1]) / 2; qp += w; if (pen > 0 && (!best || pen > best.pen)) best = { pen, nx: dx / (d || 1), nz: dz / (d || 1), px: (a[0] + b[0]) / 2, pz: (a[1] + b[1]) / 2 }; }
+function carBump(c, o) { const ra = carCircles(c, _ca), rb = carCircles(o, _cb); let best = null;
+  for (const a of _ca) for (const b of _cb) { const dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz), pen = ra + rb - d; if (pen > 0 && (!best || pen > best.pen)) best = { pen, nx: dx / (d || 1), nz: dz / (d || 1), px: (a[0] + b[0]) / 2, pz: (a[1] + b[1]) / 2 }; }
   if (!best) return; const { nx, nz, pen } = best, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), remote = !!(o.driver && o.driver !== net.myId && !o.traffic);
   // online: arkadaşın sürdüğü araba duvar değil; gerçek kütlesi ve (ağdan tahmin edilen) hızıyla çarpışır. Her oyuncu sadece kendi arabasını iter,
   // arkadaşın da aynı çarpışmayı kendi ekranında görüp kendi arabasını iter (böylece iki taraf da savrulur, ağda çift itme olmaz)
@@ -5049,15 +5047,14 @@ function carBump(c, o) { const ra = carCircles(c, _ca), rb = carCircles(o, _cb);
   // iç içe girmesin
   const k2 = m2 / (m1 + m2); c.x -= nx * pen * k2; c.z -= nz * pen * k2; if (!remote) { o.x += nx * pen * (1 - k2); o.z += nz * pen * (1 - k2); }
   if (vn <= 0) return; const j = (1 + Math.max(.10,.38-vn*.008)) * vn / (1 / m1 + 1 / m2);
-  let gl = null; if (c === me.car && CAR_SPECS[c.ty].mw?.lastik) { const A = CAR_SPECS[c.ty], B = CAR_SPECS[o.ty], X = qx / qp, Z = qz / qp; gl = carpis(c, nx, nz, X - c.x, Z - c.z, m1, A.L, A.W, { vx: v2x, vz: v2z, w: o.pw || 0, rx: X - o.x, rz: Z - o.z, m: m2, boy: B.L || 4.4, en: B.W || 1.8 }); if (!gl) { const j2 = 0.5 * vn / (1 / m1 + 1 / m2), ax = v1x - j2 / m1 * nx, az = v1z - j2 / m1 * nz; c.v = ax * fx + az * fz; c.kx = ax - fx * c.v; c.kz = az - fz * c.v; gl = { ix: j2 / m2 * nx, iz: j2 / m2 * nz, w: 0 }; } /* gövdeler hâlâ birbirine gömülüyken itmeye devam */ }
-  const n1x = v1x - j / m1 * nx, n1z = v1z - j / m1 * nz; if (!gl) { c.v = n1x * fx + n1z * fz; c.kx = (n1x - fx * c.v) * 0.85; c.kz = (n1z - fz * c.v) * 0.85; c.yaw += ((best.px - c.x) * nz - (best.pz - c.z) * nx) * j * 0.004; }
-  if (remote && !gl) c.kw = (c.kw || 0) + ((best.px - c.x) * nz - (best.pz - c.z) * nx) * j * 0.02;
+  const n1x = v1x - j / m1 * nx, n1z = v1z - j / m1 * nz; c.v = n1x * fx + n1z * fz; c.kx = (n1x - fx * c.v) * 0.85; c.kz = (n1z - fz * c.v) * 0.85; c.yaw += ((best.px - c.x) * nz - (best.pz - c.z) * nx) * j * 0.004;
+  if (remote) c.kw = (c.kw || 0) + ((best.px - c.x) * nz - (best.pz - c.z) * nx) * j * 0.02;
   if (vn > 4) { crashSound(Math.min(1, vn / 25)); camShake(Math.min(0.5, vn / 40)); if (c === me.car) jobCrash(vn); }
   if (vn > 5) { const dm = crashDamage(vn), k1 = 2 * m2 / (m1 + m2), k2 = 2 * m1 / (m1 + m2); crashHit(c, dm * k1); dentCar(c, best.px, best.pz, (vn - 3) * 0.009 * k1); if (c === me.car && vn > 16) selfHurt((vn - 16) * 2 * k1);
     if (!remote) { crashHit(o, dm * k2); dentCar(o, best.px, best.pz, (vn - 3) * 0.009 * k2); const lat = nx * Math.cos(o.yaw) - nz * Math.sin(o.yaw); if (!CAR_SPECS[o.ty].moto && vn > 14 && Math.abs(lat) > 0.75 && !o.fr) { o.frv = -Math.sign(lat) * (vn - 12) * 0.9 / Math.sqrt(m2); sendCE(o, 'fr', { f: 0, w: +o.frv.toFixed(2) }); } }
     const latc = -(nx * Math.cos(c.yaw) - nz * Math.sin(c.yaw)); if (!CAR_SPECS[c.ty].moto && vn > 16 && Math.abs(latc) > 0.75 && !c.fr && m2 > m1 * 0.8) c.frv = -Math.sign(latc) * (vn - 13) * 0.9 / Math.sqrt(m1);
     if (CAR_SPECS[c.ty].moto && c === me.car && vn > 9) { toggleCar(); selfHurt((vn - 9) * 3); } }
-  if (remote) return; const ix = gl ? gl.ix + ofx * ov : j / m2 * nx, iz = gl ? gl.iz + ofz * ov : j / m2 * nz, spin = gl ? gl.w : ((best.px - o.x) * iz - (best.pz - o.z) * ix) * -0.35;
+  if (remote) return; const ix = j / m2 * nx, iz = j / m2 * nz, spin = ((best.px - o.x) * iz - (best.pz - o.z) * ix) * -0.35;
   pushCar(o, ix, iz, spin); if (vn > 2) sendPush(o, ix, iz, spin); }
 function pushCar(o, ix, iz, spin) { o.pvx = (o.pvx || 0) + ix; o.pvz = (o.pvz || 0) + iz; o.pw = (o.pw || 0) + spin; o.moved = true; if (o.traffic) { o.knocked = true; o.v = 0; } if (!PUSHED.includes(o)) PUSHED.push(o); }
 function sendPush(o, ix, iz, spin) { if (net.mode === 'solo') return; const m = { t: 'cp', tr: o.traffic ? 1 : 0, id: o.traffic ? o.sl : o.id, ix: +ix.toFixed(2), iz: +iz.toFixed(2), w: +spin.toFixed(2) }; if (o.coast) m.co = 1; if (net.mode === 'client') net.host?.send(m); else net.broadcast(m); }
@@ -6300,8 +6297,8 @@ function seaNear() { let n = 0; for (let i = 0; i < 8; i++) { const a = i / 8 * 
 function stepAracSes(c) { const P = c && CAR_SPECS[c.ty].mw; if (!P) { SND.mw?.sus(); return false; } if (SND.mw?.tur !== P.motor) { SND.mw?.sus(); SND.mw = new ArabaSes(AC, ambOut(), P.motor); } const M = SND.mw; if (!M.hazir && !M.hazirla()) return false;
   const S = Math.hypot(c.v, c.kx || 0, c.kz || 0), a = Math.abs(c.kda || 0), hb = keys.Space || input.hb, yer = !c.air, kis = x => Math.max(0, Math.min(1, x)), yak = c.fuel > 0;
   /* lastik yalnız gerçekten kayınca öter: drift, kilitli arka teker, yerinde patinaj, savrulma. Düz giderken ve normal virajda ses yok */
-  const kay = !yer ? 0 : P.lastik ? Math.max(kis((a - 0.16) / 0.35) * kis(S / 8), hb && S > 3 ? 0.55 : 0, 0.6 * (c.sp || 0)) : Math.max(kis((a - 0.13) / 0.35) * kis(S / 10), hb && S > 5 ? 0.55 : 0, hb && c.thrIn > 0.5 && S < 5 ? 0.6 : 0, c.vt === 1 && c.thrIn > 0.8 && S > 0.5 && S < 5 ? 0.3 : 0);
-  M.ayar({ dev: c.dev || P.ros, yuk: yak ? Math.max(0, (P.lastik ? c.gazP : c.thrIn) || 0) : 0, kes: c.vs > 0 && (c.vy > 0 ? P.kesme : 0.2), arka: 0.5 - 0.5 * Math.cos(me.yaw - c.yaw), ic: fps, kayma: kay, hiz: S, geri: c.vt < 0 && c.v < -0.2, nos: c.nos && !paused, k: P.ses });
+  const kay = !yer ? 0 : Math.max(kis((a - 0.13) / 0.35) * kis(S / 10), hb && S > 5 ? 0.55 : 0, hb && c.thrIn > 0.5 && S < 5 ? 0.6 : 0, c.vt === 1 && c.thrIn > 0.8 && S > 0.5 && S < 5 ? 0.3 : 0);
+  M.ayar({ dev: c.dev || P.ros, yuk: yak ? Math.max(0, c.thrIn || 0) : 0, kes: c.vs > 0 && (c.vy > 0 ? P.kesme : 0.2), arka: 0.5 - 0.5 * Math.cos(me.yaw - c.yaw), ic: fps, kayma: kay, hiz: S, geri: c.vt < 0 && c.v < -0.2, nos: c.nos && !paused, k: P.ses });
   if (c.vses) M.tek('vites', (c.vses === -2 ? 0.5 : 0.28) * P.ses.vites); c.vses = 0; if (c.pat) M.tek('pat', c.pat * (fps ? 0.45 : 0.8) * P.ses.patlama); c.pat = 0; return true; }
 const sesKis = () => SND.amb && ayarla(SND.amb.gain, 0, 0.06); /* telefonda duraklayınca ve sekme gizlenince döngü durur: motor çalmaya devam etmesin (dönünce stepSound açar) */
 document.addEventListener('visibilitychange', () => { if (document.hidden) sesKis(); });
