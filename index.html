@@ -416,5 +416,16 @@ html.touch #hp{left:calc(50% - 80px)}html.touch #needs{left:calc(50% - 80px)}
 
 <script src="lib/peerjs.min.js"></script>
 <script type="module" src="game.js?v=20261227a"></script>
+<!-- Yalnız deneme sitesi: Aventador'u satın almadan önüne getirir (düğme ya da I tuşu). Oyunun kendisinde yok. -->
+<button id="avGetir" hidden style="position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:50;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#ffb52e;color:#1a1a1a;font:600 15px system-ui">Aventador getir</button>
+<script>
+{ const d = document.getElementById('avGetir'); let c = null;
+  const uygun = () => { const g = window.__game; return g && !g.dbgP().ST && !g.dbgP().paused && !document.getElementById('hud').classList.contains('hidden') && !document.body.classList.contains('photo') && !g.me.car && !g.me.ride && !g.me.dead && g.net.mode !== 'client'; };
+  const getir = () => { const g = window.__game; if (!uygun() || (c && c.driver)) return; const m = g.me;
+    for (const u of [5, 7, 9]) for (const a of [0, .6, -.6, 1.2, -1.2, 2.2, -2.2, 3.1]) { const y = m.yaw + a, x = m.x - Math.sin(y) * u, z = m.z - Math.cos(y) * u; if (g.insideBuilding(x, z)) continue;
+      if (c && g.cars.includes(c)) Object.assign(c, { x, z, yaw: m.yaw, v: 0, moved: true }); else c = g.addCar('aventador', '#1b1c1f', x, z, m.yaw); return; } };
+  d.addEventListener('click', getir); addEventListener('keydown', e => { if (e.code === 'KeyI' && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) getir(); });
+  setInterval(() => { d.hidden = !uygun(); }, 500); }
+</script>
 </body>
 </html>
